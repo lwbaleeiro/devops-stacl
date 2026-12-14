@@ -20,3 +20,8 @@ services:
 
 volumes:
   k3s_data:
+
+networks:
+  default:
+    name: devops-net
+    external: true

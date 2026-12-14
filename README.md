@@ -1,6 +1,6 @@
 # DevOps Stack
 
-Clean Docker setup for Postgres, RabbitMQ, and Kubernetes (K3s).
+Clean Docker setup for Postgres, RabbitMQ, Vault, and Kubernetes (K3s).
 
 ## Quick Start
 
@@ -16,6 +16,7 @@ Run a single stack:
 docker compose -f postgres/docker-compose.yml up -d
 docker compose -f rabbitmq/docker-compose.yml up -d
 docker compose -f kubernetes/docker-compose.yml up -d
+docker compose -f vault/docker-compose.yml up -d && ./vault/init-unseal.sh
 ```
 
 ---
@@ -89,4 +90,24 @@ docker exec -it rabbitmq rabbitmqctl list_exchanges
 docker exec -it rabbitmq rabbitmqctl list_bindings
 docker exec -it rabbitmq rabbitmqctl list_connections
 docker exec -it rabbitmq rabbitmqctl purge_queue <queue>
+```
+
+---
+
+## Vault (Key Vault)
+
+UI: `http://localhost:8200` | Auth: `Token` (`ROOT_TOKEN` in `vault/.keys.env`)
+
+`./start.sh` initializes (first run), unseals, and persists data in the `vault_data` volume. If you reset volumes with `./stop.sh -v`, delete `vault/.keys.env` before starting again.
+
+> **Seal / Unseal:** Vault stores data encrypted on disk and starts **sealed** (locked) on every restart because the decryption key is not kept in memory. Unsealing loads the key into memory so secrets can be accessed (`vault/init-unseal.sh` automates this using `vault/.keys.env`).
+
+```bash
+source vault/.keys.env
+
+docker exec -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_TOKEN="$ROOT_TOKEN" vault vault status
+docker exec -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_TOKEN="$ROOT_TOKEN" vault vault kv list secret/
+docker exec -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_TOKEN="$ROOT_TOKEN" vault vault kv put secret/db user=postgres password=postgres
+docker exec -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_TOKEN="$ROOT_TOKEN" vault vault kv put secret/rabbitmq user=admin password=admin
+docker exec -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_TOKEN="$ROOT_TOKEN" vault vault kv get secret/db
 ```

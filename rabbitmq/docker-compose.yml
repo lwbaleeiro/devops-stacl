@@ -13,3 +13,8 @@ services:
 
 volumes:
   rabbitmq_data:
+
+networks:
+  default:
+    name: devops-net
+    external: true

@@ -1,0 +1,22 @@
+services:
+  vault:
+    image: hashicorp/vault:1.17
+    container_name: vault
+    command: server
+    ports:
+      - "8200:8200"
+    environment:
+      VAULT_ADDR: "http://127.0.0.1:8200"
+    volumes:
+      - vault_data:/vault/file
+      - ./config/vault.hcl:/vault/config/vault.hcl:ro
+    cap_add:
+      - IPC_LOCK
+
+volumes:
+  vault_data:
+
+networks:
+  default:
+    name: devops-net
+    external: true
