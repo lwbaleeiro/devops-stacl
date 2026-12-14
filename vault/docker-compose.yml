@@ -1,7 +1,7 @@
 services:
   vault:
     image: hashicorp/vault:1.17
-    container_name: vault
+    container_name: key-vault
     command: server
     ports:
       - "8200:8200"
